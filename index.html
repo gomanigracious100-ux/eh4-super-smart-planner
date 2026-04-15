@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EH4 Smart Planner</title>
+  <meta name="theme-color" content="#08111f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EH4 Planner" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg-soft: #0f172a;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.12);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #e7eefb;
+      --muted: #afbed8;
+      --accent: #7c3aed;
+      --accent-2: #06b6d4;
+      --good: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --class: #3b82f6;
+      --study: #f59e0b;
+      --bible: #10b981;
+      --movie: #ec4899;
+      --custom: #8b5cf6;
+      --task: #38bdf8;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    body[data-theme="light"] {
+      --bg: #eef4ff;
+      --bg-soft: #ffffff;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-strong: #ffffff;
+      --line: rgba(15, 23, 42, 0.08);
+      --text: #16233a;
+      --muted: #5b6b86;
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.26), transparent 30%),
+        radial-gradient(circle at top left, rgba(6, 182, 212, 0.18), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .hero,
+    .panel,
+    .card,
+    .week-day,
+    .event-card,
+    .task-card,
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(6, 182, 212, 0.12)), var(--panel);
+    }
+
+    .hero-top,
+    .hero-actions,
+    .tabs,
+    .filter-row,
+    .controls,
+    .legend,
+    .inline-row,
+    .task-actions,
+    .icon-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hero-top {
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .eyebrow,
+    .pill,
+    .chip,
+    .status,
+    .badge,
+    .mini-badge,
+    .filter-chip,
+    .small-button,
+    .input-like {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .eyebrow,
+    .status,
+    .badge,
+    .mini-badge,
+    .chip,
+    .filter-chip,
+    .small-button,
+    .input-like {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 850px;
+      line-height: 1.6;
+    }
+
+    .button,
+    .tab,
+    .filter-chip,
+    .small-button,
+    select,
+    input,
+    textarea {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-radius: 14px;
+      transition: 0.2s ease;
+    }
+
+    .button,
+    .tab,
+    .small-button,
+    .filter-chip {
+      padding: 11px 14px;
+      font-weight: 600;
+    }
+
+    .button:hover,
+    .tab:hover,
+    .small-button:hover,
+    .filter-chip:hover,
+    select:hover,
+    input:hover,
+    textarea:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .button.primary,
+    .tab.active,
+    .filter-chip.active,
+    .small-button.primary {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.96), rgba(6, 182, 212, 0.92));
+      color: white;
+      border-color: transparent;
+    }
+
+    .button.subtle,
+    .small-button.subtle {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .button.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #ffd48a;
+    }
+
+    .button.danger,
+    .small-button.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .button.good,
+    .small-button.good {
+      background: rgba(16, 185, 129, 0.14);
+      color: #b7ffdf;
+    }
+
+    .hero-footer {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .stats-grid,
+    .content-grid,
+    .quick-grid,
+    .form-grid,
+    .cards-grid,
+    .agenda-list,
+    .today-list,
+    .task-list,
+    .manage-list,
+    .settings-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line);
+    }
+
+    .stat-k {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-v {
+      font-weight: 800;
+      font-size: 1.7rem;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .card,
+    .panel {
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .content-grid {
+      grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.9fr);
+      margin-top: 16px;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .small,
+    .muted {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .next-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(6, 182, 212, 0.14));
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .next-card::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -30px;
+      bottom: -35px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .next-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+    }
+
+    .meta,
+    .event-meta,
+    .task-meta,
+    .agenda-meta,
+    .row-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .event-card,
+    .task-card {
+      border-radius: 20px;
+      padding: 14px;
+      border-left: 5px solid var(--class);
+    }
+
+    .task-card {
+      border-left-color: var(--task);
+    }
+
+    .event-card.study { border-left-color: var(--study); }
+    .event-card.bible { border-left-color: var(--bible); }
+    .event-card.movie { border-left-color: var(--movie); }
+    .event-card.custom { border-left-color: var(--custom); }
+    .event-card.ongoing {
+      outline: 2px solid rgba(16, 185, 129, 0.85);
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.12), var(--shadow);
+    }
+    .event-card.upcoming {
+      outline: 2px solid rgba(124, 58, 237, 0.8);
+      box-shadow: 0 0 0 6px rgba(124, 58, 237, 0.1), var(--shadow);
+    }
+
+    .mini-card.ongoing {
+      outline: 2px solid rgba(16, 185, 129, 0.85);
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.12), var(--shadow);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #d9fff0;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .live-dot,
+    .course-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .live-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: livePulse 1.35s infinite;
+    }
+
+    .course-dot {
+      width: 9px;
+      height: 9px;
+    }
+
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.72); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      max-width: fit-content;
+    }
+
+    .event-head,
+    .task-head,
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .event-name,
+    .task-name,
+    .week-day-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .event-sub,
+    .task-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(210px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .week-day {
+      border-radius: 22px;
+      padding: 14px;
+      min-height: 220px;
+    }
+
+    .week-day.current-day {
+      outline: 2px solid rgba(124, 58, 237, 0.75);
+    }
+
+    .week-day-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.65));
+      padding-bottom: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    body[data-theme="light"] .week-day-head {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.72));
+    }
+
+    .week-items,
+    .manage-items {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-card {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--class);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 11px;
+    }
+
+    .mini-card.study { border-left-color: var(--study); }
+    .mini-card.bible { border-left-color: var(--bible); }
+    .mini-card.movie { border-left-color: var(--movie); }
+    .mini-card.custom { border-left-color: var(--custom); }
+
+    .mini-time {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+
+    .mini-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .mini-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(124, 58, 237, 0.8);
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .empty-state {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .agenda-item,
+    .focus-item {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 12px;
+    }
+
+    .agenda-item strong,
+    .focus-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .task-card.done {
+      opacity: 0.72;
+      border-left-color: var(--good);
+    }
+
+    .task-card.done .task-name {
+      text-decoration: line-through;
+    }
+
+    .priority-high { color: #fecaca; }
+    .priority-medium { color: #fde68a; }
+    .priority-low { color: #bfdbfe; }
+
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      display: grid;
+      gap: 10px;
+    }
+
+    .toast {
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-width: 230px;
+      max-width: 320px;
+    }
+
+    .toast.reminder {
+      border-left: 4px solid var(--accent-2);
+      background: rgba(6, 182, 212, 0.14);
+    }
+
+    .toast.urgent {
+      border-left: 4px solid var(--warn);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .checkbox-row input {
+      width: auto;
+      transform: scale(1.1);
+      accent-color: var(--accent);
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1080px) {
+      .content-grid,
+      .hero-footer,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 12px; }
+      .hero, .panel, .card { border-radius: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero-actions,
+      .controls,
+      .task-actions,
+      .tabs,
+      .filter-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .button,
+      .tab,
+      .filter-chip,
+      .small-button {
+        width: 100%;
+      }
+      .week-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .week-day { min-height: unset; }
+      .week-day-head { position: static; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .hero-top { gap: 12px; }
+      .meta, .event-meta, .task-meta, .agenda-meta, .row-meta { display: grid; }
+    }
+
+    @media (max-width: 520px) {
+      .hero-actions,
+      .controls,
+      .task-actions,
+      .tabs,
+      .filter-row,
+      .legend {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid { grid-template-columns: 1fr; }
+      .title { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow" style="display:inline-flex; margin-bottom:12px;">EH4 • Smart Semester Planner</div>
+          <h1 class="title">Class, study, Bible, movie, and deadline planner</h1>
+          <p class="subtitle">
+            This improved version keeps your weekly timetable, lets you add or edit events inside the app,
+            tracks deadlines, saves everything on your device, and gives you a cleaner mobile-friendly layout.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <div class="status"><span id="liveClock">Loading time...</span></div>
+          <button class="button subtle" id="themeBtn">Light mode</button>
+          <button class="button primary" id="installBtn">Install app</button>
+          <button class="button subtle" id="exportBtn">Export backup</button>
+          <button class="button subtle" id="importBtn">Import backup</button>
+          <input class="file-input" type="file" id="importFile" accept="application/json" />
+          <p class="install-hint" id="installHelp">Preparing install support...</p>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="hero-footer">
+        <div class="card">
+          <h2 class="section-title">Quick filters</h2>
+          <div class="filter-row" id="categoryFilters"></div>
+          <p class="footer-note">Use these filters to focus on only the parts of the week you want to see.</p>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Legend</h2>
+          <div class="legend">
+            <span class="badge">Class</span>
+            <span class="badge" style="background: rgba(245,158,11,0.16);">Study</span>
+            <span class="badge" style="background: rgba(16,185,129,0.16);">Bible</span>
+            <span class="badge" style="background: rgba(236,72,153,0.16);">Movie</span>
+            <span class="badge" style="background: rgba(139,92,246,0.16);">Custom</span>
+          </div>
+          <p class="footer-note">Ongoing items glow green. The next one gets a purple outline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <div class="next-card" id="nextCard"></div>
+
+        <div class="tabs" style="margin-bottom:14px;">
+          <button class="tab active" data-tab="today">Today</button>
+          <button class="tab" data-tab="week">Week</button>
+          <button class="tab" data-tab="tasks">Deadlines</button>
+          <button class="tab" data-tab="manage">Manage</button>
+          <button class="tab" data-tab="settings">Reminders</button>
+        </div>
+
+        <div id="todayPanel" class="today-list"></div>
+
+        <div id="weekPanel" class="hidden">
+          <p class="small" style="margin-top:0; margin-bottom:12px;">On mobile, the week now stacks vertically so you do not need heavy side-scrolling.</p>
+          <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <div id="tasksPanel" class="hidden settings-list">
+          <div class="card">
+            <div class="list-head">
+              <div>
+                <h2 class="section-title">Add or edit a deadline</h2>
+                <p class="small" style="margin:0;">Track assignments, tests, and project milestones here.</p>
+              </div>
+              <button class="small-button subtle hidden" id="cancelTaskEditBtn">Cancel edit</button>
+            </div>
+
+            <form id="taskForm" class="form-grid">
+              <input type="hidden" id="taskId" />
+              <div class="field">
+                <label for="taskTitle">Title</label>
+                <input id="taskTitle" required placeholder="Example: Research proposal corrections" />
+              </div>
+              <div class="field">
+                <label for="taskCourse">Course / tag</label>
+                <input id="taskCourse" placeholder="Example: ENH-PRJ-411 or Environmental Health Law" />
+              </div>
+              <div class="field">
+                <label for="taskDue">Due date and time</label>
+                <input id="taskDue" type="datetime-local" required />
+              </div>
+              <div class="field">
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="taskNotes">Notes</label>
+                <textarea id="taskNotes" placeholder="Optional notes"></textarea>
+              </div>
+              <div class="field full">
+                <div class="task-actions">
+                  <button type="submit" class="button primary" id="saveTaskBtn">Save deadline</button>
+                  <button type="button" class="button subtle" id="clearTaskBtn">Clear form</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">All deadlines</h2>
+            <div id="taskList" class="task-list"></div>
+          </div>
+        </div>
+
+        <div id="managePanel" class="hidden settings-list">
+          <div class="card">
+            <div class="list-head">
+              <div>
+                <h2 class="section-title">Add or edit an event</h2>
+                <p class="small" style="margin:0;">You can now change the timetable without touching the code.</p>
+              </div>
+              <button class="small-button subtle hidden" id="cancelEventEditBtn">Cancel edit</button>
+            </div>
+
+            <form id="eventForm" class="form-grid">
+              <input type="hidden" id="eventId" />
+              <div class="field">
+                <label for="eventTitle">Title</label>
+                <input id="eventTitle" required placeholder="Example: Environmental Health Law" />
+              </div>
+              <div class="field">
+                <label for="eventCode">Code</label>
+                <input id="eventCode" placeholder="Example: BUS-EHL-411" />
+              </div>
+              <div class="field">
+                <label for="eventDay">Day</label>
+                <select id="eventDay" required></select>
+              </div>
+              <div class="field">
+                <label for="eventCategory">Category</label>
+                <select id="eventCategory">
+                  <option value="class">Class</option>
+                  <option value="study">Study</option>
+                  <option value="bible">Bible</option>
+                  <option value="movie">Movie</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="eventStart">Start time</label>
+                <input id="eventStart" type="time" required />
+              </div>
+              <div class="field">
+                <label for="eventEnd">End time</label>
+                <input id="eventEnd" type="time" required />
+              </div>
+              <div class="field">
+                <label for="eventVenue">Venue / place</label>
+                <input id="eventVenue" placeholder="Example: Room 304 / Library" />
+              </div>
+              <div class="field">
+                <label for="eventStudyFocus">Study module / focus</label>
+                <input id="eventStudyFocus" placeholder="Example: ENH-PRJ-411 Research Project I" />
+              </div>
+              <div class="field">
+                <label for="eventLecturer">Lecturer / owner</label>
+                <input id="eventLecturer" placeholder="Example: Esaka / Personal" />
+              </div>
+              <div class="field full">
+                <label for="eventTone">Reminder tone</label>
+                <select id="eventTone">
+                  <option value="bell">Bell</option>
+                  <option value="soft">Soft</option>
+                  <option value="chime">Chime</option>
+                  <option value="pop">Pop</option>
+                </select>
+              </div>
+              <div class="field full">
+                <div class="task-actions">
+                  <button type="submit" class="button primary" id="saveEventBtn">Save event</button>
+                  <button type="button" class="button subtle" id="clearEventBtn">Clear form</button>
+                  <button type="button" class="button warn" id="resetDefaultsBtn">Reset default timetable</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="list-head">
+              <div>
+                <h2 class="section-title">Current weekly events</h2>
+                <p class="small" style="margin:0;">Tap edit to change an item or delete to remove it.</p>
+              </div>
+            </div>
+            <div id="manageList" class="manage-list"></div>
+          </div>
+        </div>
+
+        <div id="settingsPanel" class="hidden settings-list">
+          <div class="card">
+            <h2 class="section-title">Reminder settings</h2>
+            <p class="small">For sound to work on most phones, tap <strong>Enable sound</strong> once after opening the file in your browser.</p>
+            <div class="controls">
+              <button class="button primary" id="enableAudioBtn">Enable sound</button>
+              <button class="button subtle" id="notifyBtn">Enable notifications</button>
+              <select id="leadSelect" title="Reminder time">
+                <option value="0">Alert at start time</option>
+                <option value="5">5 minutes before</option>
+                <option value="10" selected>10 minutes before</option>
+                <option value="15">15 minutes before</option>
+                <option value="30">30 minutes before</option>
+              </select>
+              <select id="ringtoneSelect" title="Ringtone">
+                <option value="auto">Auto by activity</option>
+                <option value="bell">Bell</option>
+                <option value="soft">Soft</option>
+                <option value="chime">Chime</option>
+                <option value="pop">Pop</option>
+              </select>
+            </div>
+            <p class="small" id="notifyHelp" style="margin:12px 0 0;">This planner can use browser notifications when allowed. If your browser blocks them, the app will still use in-app reminder popups, sound, and vibration.</p>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">Test ringtones</h2>
+            <div class="controls">
+              <button class="button test-tone" data-tone="bell">Bell</button>
+              <button class="button test-tone" data-tone="soft">Soft</button>
+              <button class="button test-tone" data-tone="chime">Chime</button>
+              <button class="button test-tone" data-tone="pop">Pop</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">What changed in this improved version</h2>
+            <ul class="small" style="margin:0; padding-left:18px; line-height:1.75;">
+              <li>You can now add, edit, delete, export, and import events.</li>
+              <li>There is now a deadline tracker for assignments and tests.</li>
+              <li>The week layout is cleaner and better on small screens.</li>
+              <li>Your timetable is stored in local storage, so it stays after refresh.</li>
+              <li>Back-to-back similar sessions are merged in the display to reduce clutter.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <div class="card" style="margin-bottom:14px;">
+          <h2 class="section-title">Upcoming agenda</h2>
+          <div id="agendaList" class="agenda-list"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <h2 class="section-title">Due soon</h2>
+          <div id="dueSoonList" class="agenda-list"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Today's focus</h2>
+          <div id="focusList" class="agenda-list"></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const WEEK_ORDER = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const FILTERS = [
+      { value: "all", label: "All" },
+      { value: "class", label: "Class" },
+      { value: "study", label: "Study" },
+      { value: "bible", label: "Bible" },
+      { value: "movie", label: "Movie" },
+      { value: "custom", label: "Custom" }
+    ];
+
+    const STORAGE = {
+      events: "eh4-planner-v2-events",
+      tasks: "eh4-planner-v2-tasks",
+      settings: "eh4-planner-v2-settings",
+      alerted: "eh4-planner-v2-alerted"
+    };
+
+    const defaultEvents = [
+      { id: "e1", code: "ENH-OHS-412", title: "Occupational Health and Safety II", day: "Monday", start: "07:30", end: "08:20", venue: "304", lecturer: "Esaka", category: "class", tone: "bell" },
+      { id: "e2", code: "ENH-OHS-412", title: "Occupational Health and Safety II", day: "Monday", start: "08:30", end: "09:20", venue: "304", lecturer: "Esaka", category: "class", tone: "bell" },
+      { id: "e3", code: "ENH-NUF-411", title: "Nutrition and Food", day: "Monday", start: "13:30", end: "14:20", venue: "NT-3", lecturer: "Cthaulo", category: "class", tone: "bell" },
+      { id: "e4", code: "ENH-NUF-411", title: "Nutrition and Food", day: "Monday", start: "14:30", end: "15:20", venue: "NT-3", lecturer: "Cthaulo", category: "class", tone: "bell" },
+
+      { id: "e5", code: "ENH-NUF-411", title: "Nutrition and Food", day: "Tuesday", start: "09:30", end: "10:20", venue: "44", lecturer: "Cthaulo", category: "class", tone: "bell" },
+      { id: "e6", code: "ENH-NUF-411", title: "Nutrition and Food", day: "Tuesday", start: "10:30", end: "11:20", venue: "44", lecturer: "Cthaulo", category: "class", tone: "bell" },
+      { id: "e7", code: "ENH-PRJ-411", title: "Research Project I", day: "Tuesday", start: "11:30", end: "12:20", venue: "NT-12", lecturer: "Kkalulu", category: "class", tone: "bell" },
+      { id: "e8", code: "ENH-PRJ-411", title: "Research Project I", day: "Tuesday", start: "12:30", end: "13:20", venue: "NT-12", lecturer: "Kkalulu", category: "class", tone: "bell" },
+
+      { id: "e9", code: "BUS-EHL-411", title: "Environmental Health Law", day: "Wednesday", start: "07:30", end: "08:20", venue: "308", lecturer: "Cchidothe", category: "class", tone: "bell" },
+      { id: "e10", code: "BUS-EHL-411", title: "Environmental Health Law", day: "Wednesday", start: "08:30", end: "09:20", venue: "308", lecturer: "Cchidothe", category: "class", tone: "bell" },
+      { id: "e11", code: "ENH-SWM-421", title: "Solid Waste Management", day: "Wednesday", start: "09:30", end: "10:20", venue: "45", lecturer: "Klungu", category: "class", tone: "bell" },
+      { id: "e12", code: "ENH-SWM-421", title: "Solid Waste Management", day: "Wednesday", start: "10:30", end: "11:20", venue: "45", lecturer: "Klungu", category: "class", tone: "bell" },
+      { id: "e13", code: "ENH-PRJ-411", title: "Research Project I", day: "Wednesday", start: "11:30", end: "12:20", venue: "304", lecturer: "Kkalulu", category: "class", tone: "bell" },
+      { id: "e14", code: "ENH-PRJ-411", title: "Research Project I", day: "Wednesday", start: "12:30", end: "13:20", venue: "304", lecturer: "Kkalulu", category: "class", tone: "bell" },
+
+      { id: "e15", code: "ENH-HEP-411", title: "Health Education and Promotion", day: "Thursday", start: "11:30", end: "12:20", venue: "307", lecturer: "Ckambala", category: "class", tone: "bell" },
+      { id: "e16", code: "ENH-HEP-411", title: "Health Education and Promotion", day: "Thursday", start: "12:30", end: "13:20", venue: "307", lecturer: "Ckambala", category: "class", tone: "bell" },
+      { id: "e17", code: "ENH-OHS-412", title: "Occupational Health and Safety II", day: "Thursday", start: "13:30", end: "14:20", venue: "WET1", lecturer: "Esaka", category: "class", tone: "bell" },
+      { id: "e18", code: "ENH-OHS-412", title: "Occupational Health and Safety II", day: "Thursday", start: "14:30", end: "15:20", venue: "WET1", lecturer: "Esaka", category: "class", tone: "bell" },
+
+      { id: "e19", code: "BUS-EHL-411", title: "Environmental Health Law", day: "Friday", start: "07:30", end: "08:20", venue: "E221", lecturer: "Cchidothe", category: "class", tone: "bell" },
+      { id: "e20", code: "BUS-EHL-411", title: "Environmental Health Law", day: "Friday", start: "08:30", end: "09:20", venue: "E221", lecturer: "Cchidothe", category: "class", tone: "bell" },
+      { id: "e21", code: "ENH-HEP-411", title: "Health Education and Promotion", day: "Friday", start: "09:30", end: "10:20", venue: "307", lecturer: "Ckambala", category: "class", tone: "bell" },
+      { id: "e22", code: "ENH-HEP-411", title: "Health Education and Promotion", day: "Friday", start: "10:30", end: "11:20", venue: "307", lecturer: "Ckambala", category: "class", tone: "bell" },
+      { id: "e23", code: "ENH-SWM-421", title: "Solid Waste Management", day: "Friday", start: "13:30", end: "14:20", venue: "302", lecturer: "Klungu", category: "class", tone: "bell" },
+      { id: "e24", code: "ENH-SWM-421", title: "Solid Waste Management", day: "Friday", start: "14:30", end: "15:20", venue: "302", lecturer: "Klungu", category: "class", tone: "bell" },
+
+      { id: "e25", code: "BIBLE", title: "Bible Reading", day: "Monday", start: "05:45", end: "06:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e26", code: "BIBLE", title: "Bible Reading", day: "Tuesday", start: "05:45", end: "06:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e27", code: "BIBLE", title: "Bible Reading", day: "Wednesday", start: "05:45", end: "06:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e28", code: "BIBLE", title: "Bible Reading", day: "Thursday", start: "05:45", end: "06:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e29", code: "BIBLE", title: "Bible Reading", day: "Friday", start: "05:45", end: "06:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e30", code: "BIBLE", title: "Bible Reading", day: "Saturday", start: "06:30", end: "07:00", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+      { id: "e31", code: "BIBLE", title: "Bible Reading", day: "Sunday", start: "06:30", end: "07:15", venue: "Quiet time", lecturer: "Personal", category: "bible", tone: "soft" },
+
+      { id: "e32", code: "ENH-PRJ-411", title: "Study: Research Project I", day: "Monday", start: "10:30", end: "12:30", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Research Project I", category: "study", tone: "chime" },
+      { id: "e33", code: "ENH-NUF-411", title: "Study: Nutrition and Food", day: "Tuesday", start: "14:30", end: "16:30", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Nutrition and Food", category: "study", tone: "chime" },
+      { id: "e34", code: "ENH-SWM-421", title: "Study: Solid Waste Management", day: "Wednesday", start: "14:30", end: "16:30", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Solid Waste Management", category: "study", tone: "chime" },
+      { id: "e35", code: "ENH-OHS-412", title: "Study: Occupational Health and Safety II", day: "Thursday", start: "08:00", end: "10:00", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Occupational Health and Safety II", category: "study", tone: "chime" },
+      { id: "e36", code: "ENH-HEP-411", title: "Study: Health Education and Promotion", day: "Friday", start: "16:00", end: "18:00", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Health Education and Promotion", category: "study", tone: "chime" },
+      { id: "e37", code: "BUS-EHL-411", title: "Study: Environmental Health Law", day: "Saturday", start: "09:00", end: "12:00", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Environmental Health Law", category: "study", tone: "chime" },
+      { id: "e39", code: "REVISION", title: "Study: Weekly Revision and Catch-up", day: "Sunday", start: "16:00", end: "18:00", venue: "Library or hostel", lecturer: "Self-study", studyFocus: "Weekly Revision and Catch-up", category: "study", tone: "soft" },
+
+      { id: "e38", code: "MOVIE", title: "Movie Time", day: "Friday", start: "20:00", end: "22:00", venue: "Relaxation", lecturer: "Personal", category: "movie", tone: "pop" }
+    ];
+
+    const defaultSettings = {
+      lead: 10,
+      ringtone: "auto",
+      theme: "dark",
+      filter: "all"
+    };
+
+    let audioUnlocked = false;
+    let audioContext;
+    let activeTab = "today";
+
+    const pwaState = {
+      deferredPrompt: null,
+      installed: window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true
+    };
+
+    const state = {
+      events: loadData(STORAGE.events, defaultEvents),
+      tasks: loadData(STORAGE.tasks, []),
+      settings: { ...defaultSettings, ...loadData(STORAGE.settings, {}) },
+      alerted: loadData(STORAGE.alerted, [])
+    };
+
+    const el = {
+      body: document.body,
+      liveClock: document.getElementById("liveClock"),
+      statsGrid: document.getElementById("statsGrid"),
+      categoryFilters: document.getElementById("categoryFilters"),
+      nextCard: document.getElementById("nextCard"),
+      todayPanel: document.getElementById("todayPanel"),
+      weekPanel: document.getElementById("weekPanel"),
+      weekGrid: document.getElementById("weekGrid"),
+      tasksPanel: document.getElementById("tasksPanel"),
+      taskList: document.getElementById("taskList"),
+      managePanel: document.getElementById("managePanel"),
+      manageList: document.getElementById("manageList"),
+      settingsPanel: document.getElementById("settingsPanel"),
+      agendaList: document.getElementById("agendaList"),
+      dueSoonList: document.getElementById("dueSoonList"),
+      focusList: document.getElementById("focusList"),
+      leadSelect: document.getElementById("leadSelect"),
+      ringtoneSelect: document.getElementById("ringtoneSelect"),
+      themeBtn: document.getElementById("themeBtn"),
+      installBtn: document.getElementById("installBtn"),
+      installHelp: document.getElementById("installHelp"),
+      importFile: document.getElementById("importFile"),
+      notifyBtn: document.getElementById("notifyBtn"),
+      notifyHelp: document.getElementById("notifyHelp"),
+      toastWrap: document.getElementById("toastWrap"),
+      cancelEventEditBtn: document.getElementById("cancelEventEditBtn"),
+      cancelTaskEditBtn: document.getElementById("cancelTaskEditBtn")
+    };
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function saveData(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function uid(prefix = "id") {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function escapeHtml(value = "") {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function minutesFromTime(time) {
+      const [h, m] = time.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutes(mins) {
+      if (!Number.isFinite(mins)) return "";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h && m) return `${h}h ${m}m`;
+      if (h) return `${h}h`;
+      return `${m}m`;
+    }
+
+    function eventDuration(event) {
+      return Math.max(0, minutesFromTime(event.end) - minutesFromTime(event.start));
+    }
+
+    function getSortedEvents() {
+      return [...state.events].sort((a, b) => {
+        const dayDiff = WEEK_ORDER.indexOf(a.day) - WEEK_ORDER.indexOf(b.day);
+        if (dayDiff !== 0) return dayDiff;
+        return minutesFromTime(a.start) - minutesFromTime(b.start);
+      });
+    }
+
+    function getFilteredEvents(events = state.events) {
+      if (state.settings.filter === "all") return [...events];
+      return events.filter(event => event.category === state.settings.filter);
+    }
+
+    function getEventsByDay(day) {
+      return getFilteredEvents(state.events)
+        .filter(event => event.day === day)
+        .sort((a, b) => minutesFromTime(a.start) - minutesFromTime(b.start));
+    }
+
+    function mergeEventsForDisplay(events) {
+      if (!events.length) return [];
+      const sorted = [...events].sort((a, b) => minutesFromTime(a.start) - minutesFromTime(b.start));
+      const merged = [];
+
+      sorted.forEach(event => {
+        const previous = merged[merged.length - 1];
+        const sameBlock = previous
+          && previous.title === event.title
+          && previous.code === event.code
+          && previous.day === event.day
+          && previous.category === event.category
+          && previous.venue === event.venue
+          && previous.lecturer === event.lecturer
+          && minutesFromTime(event.start) - minutesFromTime(previous.end) <= 10;
+
+        if (sameBlock) {
+          previous.end = event.end;
+          previous.ids.push(event.id);
+          previous.duration += eventDuration(event);
+        } else {
+          merged.push({ ...event, ids: [event.id], duration: eventDuration(event) });
+        }
+      });
+
+      return merged;
+    }
+
+    function eventForUpcoming(event, now = new Date()) {
+      const targetDayIndex = DAY_NAMES.indexOf(event.day);
+      const nowDayIndex = now.getDay();
+      let diff = targetDayIndex - nowDayIndex;
+      if (diff < 0) diff += 7;
+
+      const base = new Date(now);
+      base.setHours(0, 0, 0, 0);
+      base.setDate(base.getDate() + diff);
+
+      const [sh, sm] = event.start.split(":").map(Number);
+      const [eh, em] = event.end.split(":").map(Number);
+
+      const startDate = new Date(base);
+      startDate.setHours(sh, sm, 0, 0);
+      const endDate = new Date(base);
+      endDate.setHours(eh, em, 0, 0);
+
+      if (endDate <= now) {
+        startDate.setDate(startDate.getDate() + 7);
+        endDate.setDate(endDate.getDate() + 7);
+      }
+
+      return { ...event, startDate, endDate };
+    }
+
+    function getNextEvent(now = new Date()) {
+      const expanded = getFilteredEvents(state.events)
+        .map(event => eventForUpcoming(event, now))
+        .filter(event => event.endDate > now)
+        .sort((a, b) => a.startDate - b.startDate);
+
+      return expanded[0] || null;
+    }
+
+    function minutesUntil(date, now = new Date()) {
+      return Math.round((date - now) / 60000);
+    }
+
+    function formatRelativeEvent(event, now = new Date()) {
+      if (!event) return "No upcoming event";
+      if (event.startDate <= now && event.endDate > now) {
+        return `Happening now • ends at ${event.end}`;
+      }
+      const diff = minutesUntil(event.startDate, now);
+      if (diff < 60) return `Starts in ${diff} min`;
+      return `Starts in ${formatMinutes(diff)}`;
+    }
+
+    function getTodayEvents(now = new Date()) {
+      const dayName = DAY_NAMES[now.getDay()];
+      const dayEvents = mergeEventsForDisplay(getEventsByDay(dayName));
+      const next = getNextEvent(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      return dayEvents.map(event => {
+        const startMin = minutesFromTime(event.start);
+        const endMin = minutesFromTime(event.end);
+        return {
+          ...event,
+          ongoing: nowMinutes >= startMin && nowMinutes < endMin,
+          upcoming: next && next.day === event.day && next.start === event.start && next.title === event.title && !(nowMinutes >= startMin && nowMinutes < endMin)
+        };
+      });
+    }
+
+    function getUpcomingAgenda(limit = 6, now = new Date()) {
+      return getFilteredEvents(state.events)
+        .map(event => eventForUpcoming(event, now))
+        .filter(event => event.endDate > now)
+        .sort((a, b) => a.startDate - b.startDate)
+        .slice(0, limit);
+    }
+
+    function getDueSoonTasks(limit = 5, includeDone = false) {
+      return [...state.tasks]
+        .filter(task => includeDone || !task.done)
+        .sort((a, b) => new Date(a.due) - new Date(b.due))
+        .slice(0, limit);
+    }
+
+    function prettyDateTime(dateLike) {
+      const date = new Date(dateLike);
+      if (Number.isNaN(date.getTime())) return "No date";
+      return date.toLocaleString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function prettyDate(dateLike) {
+      const date = new Date(dateLike);
+      if (Number.isNaN(date.getTime())) return "No date";
+      return date.toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function dayOptions() {
+      return WEEK_ORDER.map(day => `<option value="${day}">${day}</option>`).join("");
+    }
+
+    function categoryLabel(category) {
+      return category.charAt(0).toUpperCase() + category.slice(1);
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      el.body.dataset.theme = theme;
+      el.themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+      saveSettings();
+    }
+
+    function saveSettings() {
+      saveData(STORAGE.settings, state.settings);
+    }
+
+    const STUDY_PLAN_BY_DAY = {
+      Monday: { code: "ENH-PRJ-411", title: "Study: Research Project I", studyFocus: "Research Project I" },
+      Tuesday: { code: "ENH-NUF-411", title: "Study: Nutrition and Food", studyFocus: "Nutrition and Food" },
+      Wednesday: { code: "ENH-SWM-421", title: "Study: Solid Waste Management", studyFocus: "Solid Waste Management" },
+      Thursday: { code: "ENH-OHS-412", title: "Study: Occupational Health and Safety II", studyFocus: "Occupational Health and Safety II" },
+      Friday: { code: "ENH-HEP-411", title: "Study: Health Education and Promotion", studyFocus: "Health Education and Promotion" },
+      Saturday: { code: "BUS-EHL-411", title: "Study: Environmental Health Law", studyFocus: "Environmental Health Law" },
+      Sunday: { code: "REVISION", title: "Study: Weekly Revision and Catch-up", studyFocus: "Weekly Revision and Catch-up" }
+    };
+
+    function upgradeLegacyStudyEvents() {
+      let changed = false;
+      state.events = state.events.map(event => {
+        if (event.category !== "study") return event;
+        const plan = STUDY_PLAN_BY_DAY[event.day];
+        if (!plan) return event;
+        const looksGeneric = (event.title || "").trim() === "Focused Study" || (event.code || "").trim() === "STUDY" || !(event.studyFocus || "").trim();
+        if (!looksGeneric) return event;
+        changed = true;
+        return {
+          ...event,
+          code: event.code && event.code !== "STUDY" ? event.code : plan.code,
+          title: event.title && event.title !== "Focused Study" ? event.title : plan.title,
+          studyFocus: event.studyFocus || plan.studyFocus
+        };
+      });
+      if (changed) {
+        saveData(STORAGE.events, state.events);
+      }
+    }
+
+    function ensureSundayRevisionBlock() {
+      const exists = state.events.some(event => event.category === "study" && event.day === "Sunday");
+      if (exists) return;
+      state.events.push({
+        id: uid("event"),
+        code: "REVISION",
+        title: "Study: Weekly Revision and Catch-up",
+        day: "Sunday",
+        start: "16:00",
+        end: "18:00",
+        venue: "Library or hostel",
+        lecturer: "Self-study",
+        studyFocus: "Weekly Revision and Catch-up",
+        category: "study",
+        tone: "soft"
+      });
+      saveData(STORAGE.events, state.events);
+    }
+
+    function getStudyFocusText(event) {
+      if (event.category !== "study") return "";
+      return event.studyFocus || event.code || event.title || "";
+    }
+
+    function getEventSecondaryLine(event) {
+      if (event.category === "class") {
+        return `${event.venue || "No venue"} • ${event.lecturer || "No owner"}`;
+      }
+      if (event.category === "study") {
+        const focus = getStudyFocusText(event);
+        return focus ? `${focus} • ${event.venue || "Library or hostel"}` : `${event.venue || "Library or hostel"} • ${event.lecturer || "Self-study"}`;
+      }
+      return `${event.venue || "No venue"} • ${event.lecturer || "No owner"}`;
+    }
+
+    const MODULE_COLOR_MAP = [
+      { match: /PRJ|PROJECT|RESEARCH/i, color: "#8b5cf6", label: "Research Project I" },
+      { match: /OHS/i, color: "#f97316", label: "Occupational Health and Safety II" },
+      { match: /HEP/i, color: "#06b6d4", label: "Health Education and Promotion" },
+      { match: /NUF/i, color: "#eab308", label: "Nutrition and Food" },
+      { match: /SWM/i, color: "#22c55e", label: "Solid Waste Management" },
+      { match: /EHL|LAW/i, color: "#ef4444", label: "Environmental Health Law" },
+      { match: /BIBLE/i, color: "#10b981", label: "Bible Reading" },
+      { match: /MOVIE/i, color: "#ec4899", label: "Movie Time" },
+      { match: /REVISION|CATCH-UP/i, color: "#14b8a6", label: "Weekly Revision and Catch-up" }
+    ];
+
+    function getModuleTheme(value = "") {
+      const text = String(value || "").trim();
+      const found = MODULE_COLOR_MAP.find(item => item.match.test(text));
+      if (found) return found;
+      return { color: "#38bdf8", label: text || "General task" };
+    }
+
+    function getOngoingStateForEvent(event, now = new Date()) {
+      const todayName = DAY_NAMES[now.getDay()];
+      if (event.day !== todayName) return false;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      return nowMinutes >= minutesFromTime(event.start) && nowMinutes < minutesFromTime(event.end);
+    }
+
+    function livePillMarkup() {
+      return `<span class="live-pill"><span class="live-dot"></span>Ongoing now</span>`;
+    }
+
+    function coursePillMarkup(value = "") {
+      const theme = getModuleTheme(value);
+      return `<span class="course-pill" style="border-color:${theme.color}55; background:${theme.color}18; color:${theme.color};"><span class="course-dot" style="background:${theme.color};"></span>${escapeHtml(theme.label)}</span>`;
+    }
+
+    function notificationState() {
+      if (!("Notification" in window)) return "unsupported";
+      return Notification.permission;
+    }
+
+    function updateNotificationUI() {
+      const stateText = notificationState();
+      if (stateText === "granted") {
+        el.notifyBtn.textContent = "Notifications enabled";
+        el.notifyHelp.textContent = "Browser notifications are enabled. You will also still see in-app reminder popups while the planner is open.";
+        return;
+      }
+      if (stateText === "denied") {
+        el.notifyBtn.textContent = "Notifications blocked in browser";
+        el.notifyHelp.textContent = "Browser notifications are blocked, so the planner now uses in-app reminder popups, sound, and vibration instead. To re-enable browser notifications, reset the permission in your browser settings.";
+        return;
+      }
+      if (stateText === "unsupported") {
+        el.notifyBtn.textContent = "Notifications not supported";
+        el.notifyHelp.textContent = "This browser does not support system notifications here. The planner will use in-app reminder popups, sound, and vibration instead.";
+        return;
+      }
+      el.notifyBtn.textContent = "Enable notifications";
+      el.notifyHelp.textContent = "Tap the notifications button to allow browser notifications. Even if you do not allow them, the planner will still use in-app reminder popups, sound, and vibration.";
+    }
+
+    function pulseTitle(message, duration = 10000) {
+      const original = document.title;
+      document.title = message;
+      window.setTimeout(() => {
+        document.title = original;
+      }, duration);
+    }
+
+    function vibrateReminder() {
+      if ("vibrate" in navigator) {
+        navigator.vibrate([180, 100, 220, 100, 260]);
+      }
+    }
+
+    function showReminderFallback(event, diff) {
+      const prefix = diff > 0 ? `${diff} min left` : "Starting now";
+      showToast(`${prefix}: ${event.title} (${event.start}-${event.end})`, "reminder", 6500);
+      pulseTitle(`🔔 ${event.title}`, 12000);
+      vibrateReminder();
+    }
+
+    function renderFilters() {
+      el.categoryFilters.innerHTML = FILTERS.map(filter => `
+        <button class="filter-chip ${state.settings.filter === filter.value ? "active" : ""}" data-filter="${filter.value}">${filter.label}</button>
+      `).join("");
+
+      document.querySelectorAll(".filter-chip").forEach(button => {
+        button.addEventListener("click", () => {
+          state.settings.filter = button.dataset.filter;
+          saveSettings();
+          renderAll();
+        });
+      });
+    }
+
+    function renderStats() {
+      const filteredEvents = getFilteredEvents(state.events);
+      const studyMinutes = filteredEvents
+        .filter(event => event.category === "study")
+        .reduce((sum, event) => sum + eventDuration(event), 0);
+      const incompleteTasks = state.tasks.filter(task => !task.done).length;
+      const nextEvent = getNextEvent(new Date());
+      const classCount = filteredEvents.filter(event => event.category === "class").length;
+
+      const cards = [
+        { label: "Visible weekly events", value: filteredEvents.length, note: `${classCount} class sessions in this filter` },
+        { label: "Study time", value: formatMinutes(studyMinutes), note: "Based on visible study blocks" },
+        { label: "Open deadlines", value: incompleteTasks, note: `${state.tasks.length} total tasks stored` },
+        { label: "Next activity", value: nextEvent ? nextEvent.start : "--", note: nextEvent ? `${nextEvent.day} • ${nextEvent.title}` : "No upcoming event" }
+      ];
+
+      el.statsGrid.innerHTML = cards.map(card => `
+        <div class="stat card">
+          <div class="stat-k">${escapeHtml(card.label)}</div>
+          <div class="stat-v">${escapeHtml(String(card.value))}</div>
+          <div class="stat-note">${escapeHtml(card.note)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderNextCard() {
+      const next = getNextEvent(new Date());
+      if (!next) {
+        el.nextCard.innerHTML = `
+          <div class="badge">No upcoming activity</div>
+          <p class="next-title">You are clear for now</p>
+          <p class="small" style="margin:0;">Add a new event or a deadline in the Manage tab.</p>
+        `;
+        return;
+      }
+
+      el.nextCard.innerHTML = `
+        <div class="badge">${next.startDate <= new Date() && next.endDate > new Date() ? "Ongoing now" : `Next up • ${escapeHtml(categoryLabel(next.category))}`}</div>
+        <p class="next-title">${escapeHtml(next.title)}</p>
+        <div class="meta">
+          <span>${escapeHtml(next.day)}</span>
+          <span>${escapeHtml(next.start)} - ${escapeHtml(next.end)}</span>
+          <span>${escapeHtml(next.code || "No code")}</span>
+          <span>${escapeHtml(next.venue || "No venue")}</span>
+        </div>
+        ${next.category === "study" && getStudyFocusText(next) ? `<p class="small" style="margin:12px 0 0 0;">Study module: ${escapeHtml(getStudyFocusText(next))}</p>` : ""}
+        ${next.startDate <= new Date() && next.endDate > new Date() ? `<div style="margin-top:12px;">${livePillMarkup()}</div>` : ""}
+        <p class="small" style="margin:12px 0 0;">${escapeHtml(formatRelativeEvent(next))}</p>
+      `;
+    }
+
+    function renderToday() {
+      const events = getTodayEvents(new Date());
+      if (!events.length) {
+        el.todayPanel.innerHTML = `<div class="empty-state">No events match your current filter today.</div>`;
+        return;
+      }
+
+      el.todayPanel.innerHTML = events.map(event => `
+        <div class="event-card ${escapeHtml(event.category)} ${event.ongoing ? "ongoing" : ""} ${event.upcoming ? "upcoming" : ""}">
+          <div class="event-head">
+            <div>
+              <p class="event-name">${escapeHtml(event.title)}</p>
+              <div class="event-sub">${escapeHtml(event.code || "No code")} • ${escapeHtml(event.start)} - ${escapeHtml(event.end)} • ${escapeHtml(formatMinutes(event.duration))}</div>
+            </div>
+            <div class="inline-row">
+              ${event.ongoing ? livePillMarkup() : ""}
+              <span class="mini-badge">${escapeHtml(categoryLabel(event.category))}</span>
+            </div>
+          </div>
+          <div class="event-meta">
+            <span>${escapeHtml(getEventSecondaryLine(event))}</span>
+            ${event.ongoing ? `<span style="color:#86efac; font-weight:700;">Active right now</span>` : ""}
+            ${event.category !== "study" ? `<span>${escapeHtml(event.lecturer || "No owner")}</span>` : ""}
+            ${event.ids.length > 1 ? `<span>Merged block (${event.ids.length} sessions)</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderWeek() {
+      const todayName = DAY_NAMES[new Date().getDay()];
+
+      el.weekGrid.innerHTML = WEEK_ORDER.map(day => {
+        const merged = mergeEventsForDisplay(getEventsByDay(day));
+        return `
+          <div class="week-day ${day === todayName ? "current-day" : ""}">
+            <div class="week-day-head">
+              <div>
+                <div class="week-day-name">${escapeHtml(day)}</div>
+              </div>
+              <div class="small">${merged.length} item${merged.length === 1 ? "" : "s"}</div>
+            </div>
+            <div class="week-items">
+              ${merged.length ? merged.map(event => `
+                <div class="mini-card ${escapeHtml(event.category)} ${getOngoingStateForEvent(event) ? "ongoing" : ""}">
+                  <div class="mini-time">${escapeHtml(event.start)} - ${escapeHtml(event.end)} • ${escapeHtml(formatMinutes(event.duration))}</div>
+                  <div class="mini-title">${escapeHtml(event.title)}</div>
+                  ${getOngoingStateForEvent(event) ? `<div style="margin-bottom:6px;">${livePillMarkup()}</div>` : ""}
+                  <div class="mini-meta">${escapeHtml(event.code || "No code")}</div>
+                  <div class="mini-meta">${escapeHtml(getEventSecondaryLine(event))}</div>
+                </div>
+              `).join("") : `<div class="empty-state">No events in this filter.</div>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function taskCountdown(task) {
+      const diff = Math.round((new Date(task.due) - new Date()) / 60000);
+      if (diff < 0) return `${formatMinutes(Math.abs(diff))} overdue`;
+      return `${formatMinutes(diff)} left`;
+    }
+
+    function renderTasks() {
+      const tasks = [...state.tasks].sort((a, b) => new Date(a.due) - new Date(b.due));
+      if (!tasks.length) {
+        el.taskList.innerHTML = `<div class="empty-state">No deadlines yet. Add one above.</div>`;
+        return;
+      }
+
+      el.taskList.innerHTML = tasks.map(task => {
+        const moduleTheme = getModuleTheme(task.course || task.title || task.notes || "");
+        return `
+        <div class="task-card ${task.done ? "done" : ""}" style="border-left-color:${moduleTheme.color};">
+          <div class="task-head">
+            <div>
+              <p class="task-name">${escapeHtml(task.title)}</p>
+              <div class="task-sub">${escapeHtml(task.course || "No tag")} • ${escapeHtml(prettyDateTime(task.due))}</div>
+            </div>
+            <span class="mini-badge priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)}</span>
+          </div>
+          <div class="task-meta">
+            <span>${escapeHtml(taskCountdown(task))}</span>
+            ${coursePillMarkup(task.course || task.title || task.notes || "")}
+            ${task.notes ? `<span>${escapeHtml(task.notes)}</span>` : ""}
+          </div>
+          <div class="task-actions" style="margin-top:12px;">
+            <label class="checkbox-row">
+              <input type="checkbox" data-task-toggle="${task.id}" ${task.done ? "checked" : ""} />
+              <span>Completed</span>
+            </label>
+            <button class="small-button subtle" data-task-edit="${task.id}">Edit</button>
+            <button class="small-button danger" data-task-delete="${task.id}">Delete</button>
+          </div>
+        </div>
+      `;
+      }).join("");
+
+      document.querySelectorAll("[data-task-toggle]").forEach(input => {
+        input.addEventListener("change", () => toggleTaskDone(input.dataset.taskToggle));
+      });
+      document.querySelectorAll("[data-task-edit]").forEach(button => {
+        button.addEventListener("click", () => beginTaskEdit(button.dataset.taskEdit));
+      });
+      document.querySelectorAll("[data-task-delete]").forEach(button => {
+        button.addEventListener("click", () => deleteTask(button.dataset.taskDelete));
+      });
+    }
+
+    function renderManageList() {
+      const events = getSortedEvents();
+      if (!events.length) {
+        el.manageList.innerHTML = `<div class="empty-state">No events saved.</div>`;
+        return;
+      }
+
+      el.manageList.innerHTML = events.map(event => `
+        <div class="event-card ${escapeHtml(event.category)}">
+          <div class="event-head">
+            <div>
+              <p class="event-name">${escapeHtml(event.title)}</p>
+              <div class="event-sub">${escapeHtml(event.day)} • ${escapeHtml(event.start)} - ${escapeHtml(event.end)} • ${escapeHtml(event.code || "No code")}</div>
+            </div>
+            <span class="mini-badge">${escapeHtml(categoryLabel(event.category))}</span>
+          </div>
+          <div class="event-meta">
+            <span>${escapeHtml(getEventSecondaryLine(event))}</span>
+            <span>${escapeHtml(formatMinutes(eventDuration(event)))}</span>
+          </div>
+          <div class="task-actions" style="margin-top:12px;">
+            <button class="small-button subtle" data-event-edit="${event.id}">Edit</button>
+            <button class="small-button danger" data-event-delete="${event.id}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-event-edit]").forEach(button => {
+        button.addEventListener("click", () => beginEventEdit(button.dataset.eventEdit));
+      });
+      document.querySelectorAll("[data-event-delete]").forEach(button => {
+        button.addEventListener("click", () => deleteEvent(button.dataset.eventDelete));
+      });
+    }
+
+    function renderAgenda() {
+      const agenda = getUpcomingAgenda(6);
+      el.agendaList.innerHTML = agenda.length ? agenda.map(item => `
+        <div class="agenda-item">
+          <strong>${escapeHtml(item.title)}</strong>
+          <div class="agenda-meta">
+            <span>${escapeHtml(prettyDateTime(item.startDate))}</span>
+            <span>${escapeHtml(item.category === "study" && getStudyFocusText(item) ? `Study module: ${getStudyFocusText(item)}` : (item.venue || "No venue"))}</span>
+          </div>
+        </div>
+      `).join("") : `<div class="empty-state">No visible upcoming events.</div>`;
+    }
+
+    function renderDueSoon() {
+      const tasks = getDueSoonTasks(5);
+      el.dueSoonList.innerHTML = tasks.length ? tasks.map(task => {
+        const moduleTheme = getModuleTheme(task.course || task.title || task.notes || "");
+        return `
+        <div class="agenda-item" style="border-left:4px solid ${moduleTheme.color};">
+          <strong>${escapeHtml(task.title)}</strong>
+          <div class="agenda-meta">
+            <span>${escapeHtml(prettyDateTime(task.due))}</span>
+            ${coursePillMarkup(task.course || task.title || task.notes || "")}
+            <span class="priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)} priority</span>
+          </div>
+        </div>
+      `;
+      }).join("") : `<div class="empty-state">No open deadlines yet.</div>`;
+    }
+
+    function renderFocus() {
+      const todayEvents = getTodayEvents(new Date());
+      const todayTasks = getDueSoonTasks(3).filter(task => prettyDate(task.due) === prettyDate(new Date()));
+      const focusBlocks = [];
+
+      if (todayEvents.length) {
+        const firstStudy = todayEvents.find(event => event.category === "study" && getStudyFocusText(event));
+        const extraFocus = firstStudy ? ` Study module: ${escapeHtml(getStudyFocusText(firstStudy))}.` : "";
+        focusBlocks.push(`<div class="focus-item"><strong>${todayEvents.length} visible event${todayEvents.length === 1 ? "" : "s"} today</strong><div class="small">First item: ${escapeHtml(todayEvents[0].title)} at ${escapeHtml(todayEvents[0].start)}.${extraFocus}</div></div>`);
+      }
+      if (todayTasks.length) {
+        focusBlocks.push(`<div class="focus-item"><strong>${todayTasks.length} deadline${todayTasks.length === 1 ? "" : "s"} due today</strong><div class="small">Stay on top of urgent work.</div></div>`);
+      }
+      if (!todayEvents.length && !todayTasks.length) {
+        focusBlocks.push(`<div class="focus-item"><strong>Light day</strong><div class="small">This is a good day for revision, rest, or planning ahead.</div></div>`);
+      }
+
+      el.focusList.innerHTML = focusBlocks.join("");
+    }
+
+    function renderClock() {
+      const now = new Date();
+      el.liveClock.textContent = `${DAY_NAMES[now.getDay()]} • ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab").forEach(tab => {
+        const isActive = tab.dataset.tab === activeTab;
+        tab.classList.toggle("active", isActive);
+      });
+
+      el.todayPanel.classList.toggle("hidden", activeTab !== "today");
+      el.weekPanel.classList.toggle("hidden", activeTab !== "week");
+      el.tasksPanel.classList.toggle("hidden", activeTab !== "tasks");
+      el.managePanel.classList.toggle("hidden", activeTab !== "manage");
+      el.settingsPanel.classList.toggle("hidden", activeTab !== "settings");
+    }
+
+    function showToast(message, variant = "", duration = 3000) {
+      const toast = document.createElement("div");
+      toast.className = `toast ${variant}`.trim();
+      toast.textContent = message;
+      el.toastWrap.appendChild(toast);
+      setTimeout(() => toast.remove(), duration);
+    }
+
+    function unlockAudio() {
+      try {
+        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        gain.gain.value = 0.0001;
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.01);
+        audioUnlocked = true;
+        document.getElementById("enableAudioBtn").textContent = "Sound enabled";
+        showToast("Sound enabled.");
+      } catch (error) {
+        alert("Audio was blocked. Try opening the file in Chrome and tap Enable sound again.");
+      }
+    }
+
+    function playTone(name = "bell") {
+      if (!audioUnlocked) return;
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = audioContext;
+      const now = ctx.currentTime;
+      const patterns = {
+        bell: [[880, 0.12], [660, 0.12], [880, 0.18]],
+        soft: [[523.25, 0.18], [659.25, 0.18], [783.99, 0.26]],
+        chime: [[784, 0.12], [988, 0.12], [1175, 0.2]],
+        pop: [[740, 0.08], [932, 0.08], [1244, 0.1], [1568, 0.12]]
+      };
+      let cursor = now;
+      (patterns[name] || patterns.bell).forEach(([freq, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = name === "soft" ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, cursor);
+        gain.gain.setValueAtTime(0.0001, cursor);
+        gain.gain.exponentialRampToValueAtTime(0.15, cursor + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, cursor + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(cursor);
+        osc.stop(cursor + dur + 0.03);
+        cursor += dur + 0.04;
+      });
+    }
+
+    function showBrowserNotification(event) {
+      if (notificationState() !== "granted") return;
+      new Notification("EH4 Planner Reminder", {
+        body: `${event.title} • ${event.start}-${event.end}`
+      });
+    }
+
+    function alertedKey(event, now = new Date()) {
+      return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}-${event.id}`;
+    }
+
+    function reminderCheck() {
+      const now = new Date();
+      const todayEvents = getEventsByDay(DAY_NAMES[now.getDay()]);
+      todayEvents.forEach(event => {
+        const [h, m] = event.start.split(":").map(Number);
+        const eventStart = new Date(now);
+        eventStart.setHours(h, m, 0, 0);
+        const diff = Math.round((eventStart - now) / 60000);
+        const key = alertedKey(event, now);
+        if (diff <= Number(state.settings.lead) && diff >= 0 && !state.alerted.includes(key)) {
+          const tone = state.settings.ringtone === "auto" ? event.tone : state.settings.ringtone;
+          playTone(tone);
+          showReminderFallback(event, diff);
+          showBrowserNotification(event);
+          state.alerted.push(key);
+          state.alerted = state.alerted.slice(-200);
+          saveData(STORAGE.alerted, state.alerted);
+        }
+      });
+    }
+
+    function fillEventForm(event = null) {
+      document.getElementById("eventId").value = event?.id || "";
+      document.getElementById("eventTitle").value = event?.title || "";
+      document.getElementById("eventCode").value = event?.code || "";
+      document.getElementById("eventDay").value = event?.day || "Monday";
+      document.getElementById("eventCategory").value = event?.category || "class";
+      document.getElementById("eventStart").value = event?.start || "07:30";
+      document.getElementById("eventEnd").value = event?.end || "08:20";
+      document.getElementById("eventVenue").value = event?.venue || "";
+      document.getElementById("eventStudyFocus").value = event?.studyFocus || "";
+      document.getElementById("eventLecturer").value = event?.lecturer || "";
+      document.getElementById("eventTone").value = event?.tone || "bell";
+      el.cancelEventEditBtn.classList.toggle("hidden", !event);
+      document.getElementById("saveEventBtn").textContent = event ? "Update event" : "Save event";
+    }
+
+    function resetEventForm() {
+      fillEventForm(null);
+    }
+
+    function fillTaskForm(task = null) {
+      document.getElementById("taskId").value = task?.id || "";
+      document.getElementById("taskTitle").value = task?.title || "";
+      document.getElementById("taskCourse").value = task?.course || "";
+      document.getElementById("taskDue").value = task?.due ? task.due.slice(0, 16) : "";
+      document.getElementById("taskPriority").value = task?.priority || "medium";
+      document.getElementById("taskNotes").value = task?.notes || "";
+      el.cancelTaskEditBtn.classList.toggle("hidden", !task);
+      document.getElementById("saveTaskBtn").textContent = task ? "Update deadline" : "Save deadline";
+    }
+
+    function resetTaskForm() {
+      fillTaskForm(null);
+    }
+
+    function beginEventEdit(id) {
+      const event = state.events.find(item => item.id === id);
+      if (!event) return;
+      activeTab = "manage";
+      renderTabs();
+      fillEventForm(event);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function beginTaskEdit(id) {
+      const task = state.tasks.find(item => item.id === id);
+      if (!task) return;
+      activeTab = "tasks";
+      renderTabs();
+      fillTaskForm(task);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteEvent(id) {
+      const event = state.events.find(item => item.id === id);
+      if (!event) return;
+      if (!confirm(`Delete "${event.title}"?`)) return;
+      state.events = state.events.filter(item => item.id !== id);
+      saveData(STORAGE.events, state.events);
+      renderAll();
+      showToast("Event deleted.");
+    }
+
+    function deleteTask(id) {
+      const task = state.tasks.find(item => item.id === id);
+      if (!task) return;
+      if (!confirm(`Delete "${task.title}"?`)) return;
+      state.tasks = state.tasks.filter(item => item.id !== id);
+      saveData(STORAGE.tasks, state.tasks);
+      renderAll();
+      showToast("Deadline deleted.");
+    }
+
+    function toggleTaskDone(id) {
+      state.tasks = state.tasks.map(task => task.id === id ? { ...task, done: !task.done } : task);
+      saveData(STORAGE.tasks, state.tasks);
+      renderAll();
+    }
+
+    function saveEventFromForm(event) {
+      event.preventDefault();
+      const id = document.getElementById("eventId").value.trim();
+      const item = {
+        id: id || uid("event"),
+        title: document.getElementById("eventTitle").value.trim(),
+        code: document.getElementById("eventCode").value.trim(),
+        day: document.getElementById("eventDay").value,
+        category: document.getElementById("eventCategory").value,
+        start: document.getElementById("eventStart").value,
+        end: document.getElementById("eventEnd").value,
+        venue: document.getElementById("eventVenue").value.trim(),
+        studyFocus: document.getElementById("eventStudyFocus").value.trim(),
+        lecturer: document.getElementById("eventLecturer").value.trim(),
+        tone: document.getElementById("eventTone").value
+      };
+
+      if (item.category === "study") {
+        const plan = STUDY_PLAN_BY_DAY[item.day];
+        if (!item.studyFocus && plan) item.studyFocus = plan.studyFocus;
+        if ((!item.title || item.title === "Focused Study") && item.studyFocus) item.title = `Study: ${item.studyFocus}`;
+        if ((!item.code || item.code === "STUDY") && plan) item.code = plan.code;
+      }
+
+      if (!item.title || !item.start || !item.end) {
+        showToast("Please fill in the required event fields.");
+        return;
+      }
+      if (minutesFromTime(item.end) <= minutesFromTime(item.start)) {
+        showToast("End time must be after start time.");
+        return;
+      }
+
+      if (id) {
+        state.events = state.events.map(existing => existing.id === id ? item : existing);
+        showToast("Event updated.");
+      } else {
+        state.events.push(item);
+        showToast("Event added.");
+      }
+
+      saveData(STORAGE.events, state.events);
+      resetEventForm();
+      renderAll();
+    }
+
+    function saveTaskFromForm(event) {
+      event.preventDefault();
+      const id = document.getElementById("taskId").value.trim();
+      const task = {
+        id: id || uid("task"),
+        title: document.getElementById("taskTitle").value.trim(),
+        course: document.getElementById("taskCourse").value.trim(),
+        due: document.getElementById("taskDue").value,
+        priority: document.getElementById("taskPriority").value,
+        notes: document.getElementById("taskNotes").value.trim(),
+        done: id ? (state.tasks.find(item => item.id === id)?.done || false) : false
+      };
+
+      if (!task.title || !task.due) {
+        showToast("Please fill in the required deadline fields.");
+        return;
+      }
+
+      if (id) {
+        state.tasks = state.tasks.map(existing => existing.id === id ? task : existing);
+        showToast("Deadline updated.");
+      } else {
+        state.tasks.push(task);
+        showToast("Deadline added.");
+      }
+
+      saveData(STORAGE.tasks, state.tasks);
+      resetTaskForm();
+      renderAll();
+    }
+
+    function resetDefaults() {
+      if (!confirm("Reset your event timetable to the original default version? Your saved deadlines will stay.")) return;
+      state.events = JSON.parse(JSON.stringify(defaultEvents));
+      saveData(STORAGE.events, state.events);
+      resetEventForm();
+      renderAll();
+      showToast("Timetable reset to default.");
+    }
+
+    function exportBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        events: state.events,
+        tasks: state.tasks,
+        settings: state.settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "eh4-planner-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported.");
+    }
+
+    function importBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.events) || !Array.isArray(data.tasks)) {
+            throw new Error("Invalid backup format");
+          }
+          state.events = data.events;
+          state.tasks = data.tasks;
+          state.settings = { ...defaultSettings, ...(data.settings || {}) };
+          saveData(STORAGE.events, state.events);
+          saveData(STORAGE.tasks, state.tasks);
+          saveData(STORAGE.settings, state.settings);
+          el.leadSelect.value = String(state.settings.lead);
+          el.ringtoneSelect.value = state.settings.ringtone;
+          setTheme(state.settings.theme || "dark");
+          updateNotificationUI();
+          renderAll();
+          showToast("Backup imported.");
+        } catch (error) {
+          alert("That file could not be imported. Please choose a valid planner backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+
+    function securePwaContext() {
+      return window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    }
+
+    function updateInstallUI() {
+      if (!el.installBtn || !el.installHelp) return;
+
+      if (pwaState.installed) {
+        el.installBtn.disabled = true;
+        el.installBtn.textContent = "App installed";
+        el.installHelp.textContent = "EH4 Smart Planner is running like an installed app.";
+        return;
+      }
+
+      if (location.protocol === "file:") {
+        el.installBtn.disabled = true;
+        el.installBtn.textContent = "Install needs a web link";
+        el.installHelp.textContent = "Open this planner from an HTTPS website to install it. A local file cannot register the service worker needed for app install.";
+        return;
+      }
+
+      if (!securePwaContext()) {
+        el.installBtn.disabled = true;
+        el.installBtn.textContent = "Use HTTPS to install";
+        el.installHelp.textContent = "For install support, host the folder on a secure HTTPS address, then open that link in Chrome.";
+        return;
+      }
+
+      if (pwaState.deferredPrompt) {
+        el.installBtn.disabled = false;
+        el.installBtn.textContent = "Install app";
+        el.installHelp.textContent = "Tap this button to add the planner to your home screen.";
+        return;
+      }
+
+      el.installBtn.disabled = false;
+      el.installBtn.textContent = "Install app";
+      el.installHelp.textContent = "If Chrome does not open the install prompt yet, use the browser menu and tap Install app or Add to Home screen.";
+    }
+
+    async function registerServiceWorker() {
+      if (!("serviceWorker" in navigator) || !securePwaContext() || location.protocol === "file:") {
+        updateInstallUI();
+        return;
+      }
+
+      try {
+        await navigator.serviceWorker.register("./sw.js");
+      } catch (error) {
+        console.error("Service worker registration failed:", error);
+        el.installHelp.textContent = "Install support could not fully start because the service worker did not register on this page.";
+      }
+      updateInstallUI();
+    }
+
+    function initPwaEvents() {
+      updateInstallUI();
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        pwaState.deferredPrompt = event;
+        updateInstallUI();
+        showToast("Planner is ready to install.");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        pwaState.installed = true;
+        pwaState.deferredPrompt = null;
+        updateInstallUI();
+        showToast("EH4 Smart Planner installed.");
+      });
+
+      window.addEventListener("online", updateInstallUI);
+      window.addEventListener("offline", updateInstallUI);
+    }
+
+    async function promptInstall() {
+      if (pwaState.installed) {
+        updateInstallUI();
+        return;
+      }
+
+      if (location.protocol === "file:") {
+        showToast("Open the hosted PWA version over HTTPS to install it.", "urgent", 5000);
+        updateInstallUI();
+        return;
+      }
+
+      if (!pwaState.deferredPrompt) {
+        showToast("Use the browser menu and tap Install app or Add to Home screen if the prompt is not ready yet.", "urgent", 5000);
+        updateInstallUI();
+        return;
+      }
+
+      pwaState.deferredPrompt.prompt();
+      try {
+        await pwaState.deferredPrompt.userChoice;
+      } catch (error) {
+        console.error("Install prompt interrupted:", error);
+      }
+      pwaState.deferredPrompt = null;
+      updateInstallUI();
+    }
+
+
+    function attachEvents() {
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          activeTab = tab.dataset.tab;
+          renderTabs();
+        });
+      });
+
+      document.getElementById("eventForm").addEventListener("submit", saveEventFromForm);
+      document.getElementById("taskForm").addEventListener("submit", saveTaskFromForm);
+      document.getElementById("clearEventBtn").addEventListener("click", resetEventForm);
+      document.getElementById("clearTaskBtn").addEventListener("click", resetTaskForm);
+      document.getElementById("resetDefaultsBtn").addEventListener("click", resetDefaults);
+      document.getElementById("enableAudioBtn").addEventListener("click", unlockAudio);
+      document.getElementById("notifyBtn").addEventListener("click", async () => {
+        const current = notificationState();
+        if (current === "unsupported") {
+          showToast("Browser notifications are not supported here. In-app reminders will still work.", "urgent", 5000);
+          updateNotificationUI();
+          return;
+        }
+        if (current === "denied") {
+          showToast("Browser notifications are blocked. The planner will use in-app reminders, sound, and vibration instead.", "urgent", 6000);
+          updateNotificationUI();
+          return;
+        }
+        if (current === "granted") {
+          showToast("Browser notifications are already enabled.");
+          updateNotificationUI();
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission === "granted") {
+          showToast("Browser notifications enabled.");
+        } else {
+          showToast("Browser notifications not allowed. In-app reminders will still work.", "urgent", 5500);
+        }
+        updateNotificationUI();
+      });
+      el.leadSelect.addEventListener("change", event => {
+        state.settings.lead = Number(event.target.value);
+        saveSettings();
+      });
+      el.ringtoneSelect.addEventListener("change", event => {
+        state.settings.ringtone = event.target.value;
+        saveSettings();
+      });
+      el.themeBtn.addEventListener("click", () => {
+        setTheme(state.settings.theme === "dark" ? "light" : "dark");
+      });
+      el.installBtn.addEventListener("click", promptInstall);
+      document.getElementById("exportBtn").addEventListener("click", exportBackup);
+      document.getElementById("importBtn").addEventListener("click", () => el.importFile.click());
+      el.importFile.addEventListener("change", event => importBackup(event.target.files[0]));
+      el.cancelEventEditBtn.addEventListener("click", resetEventForm);
+      el.cancelTaskEditBtn.addEventListener("click", resetTaskForm);
+
+      document.getElementById("eventCategory").addEventListener("change", event => {
+        if (event.target.value !== "study") return;
+        const day = document.getElementById("eventDay").value;
+        const plan = STUDY_PLAN_BY_DAY[day];
+        if (!plan) return;
+        const titleInput = document.getElementById("eventTitle");
+        const codeInput = document.getElementById("eventCode");
+        const focusInput = document.getElementById("eventStudyFocus");
+        if (!focusInput.value) focusInput.value = plan.studyFocus;
+        if (!titleInput.value || titleInput.value === "Focused Study") titleInput.value = plan.title;
+        if (!codeInput.value || codeInput.value === "STUDY") codeInput.value = plan.code;
+      });
+
+      document.getElementById("eventDay").addEventListener("change", () => {
+        const category = document.getElementById("eventCategory").value;
+        if (category !== "study") return;
+        const plan = STUDY_PLAN_BY_DAY[document.getElementById("eventDay").value];
+        if (!plan) return;
+        const focusInput = document.getElementById("eventStudyFocus");
+        if (!focusInput.value) focusInput.value = plan.studyFocus;
+      });
+
+      document.querySelectorAll(".test-tone").forEach(button => {
+        button.addEventListener("click", () => {
+          unlockAudio();
+          playTone(button.dataset.tone);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderFilters();
+      renderStats();
+      renderNextCard();
+      renderToday();
+      renderWeek();
+      renderTasks();
+      renderManageList();
+      renderAgenda();
+      renderDueSoon();
+      renderFocus();
+      renderClock();
+      reminderCheck();
+    }
+
+    function init() {
+      document.getElementById("eventDay").innerHTML = dayOptions();
+      el.leadSelect.value = String(state.settings.lead);
+      el.ringtoneSelect.value = state.settings.ringtone;
+      setTheme(state.settings.theme || "dark");
+      upgradeLegacyStudyEvents();
+      ensureSundayRevisionBlock();
+      fillEventForm();
+      fillTaskForm();
+      attachEvents();
+      initPwaEvents();
+      registerServiceWorker();
+      updateNotificationUI();
+      renderAll();
+      setInterval(renderClock, 1000);
+      setInterval(() => {
+        renderNextCard();
+        renderToday();
+        renderAgenda();
+        renderDueSoon();
+        renderFocus();
+        renderStats();
+        reminderCheck();
+      }, 30000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

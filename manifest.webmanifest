@@ -1,0 +1,55 @@
+{
+  "name": "EH4 Smart Planner",
+  "short_name": "EH4 Planner",
+  "description": "Class timetable, study plan, deadlines, reminders, and weekly revision planner for EH4.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Open today's agenda",
+      "url": "./index.html#today"
+    },
+    {
+      "name": "Week view",
+      "short_name": "Week",
+      "description": "Open the weekly timetable",
+      "url": "./index.html#week"
+    },
+    {
+      "name": "Deadlines",
+      "short_name": "Deadlines",
+      "description": "Open tasks and deadlines",
+      "url": "./index.html#tasks"
+    }
+  ]
+}

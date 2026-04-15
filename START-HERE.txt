@@ -1,0 +1,33 @@
+EH4 Smart Planner — GitHub Pages Easy Version
+
+This folder is ready for GitHub Pages.
+
+Files you need to keep together
+- index.html
+- manifest.webmanifest
+- sw.js
+- .nojekyll
+- icons/ folder
+
+Easiest publish steps
+1. Create a new PUBLIC GitHub repository.
+2. Open that repository.
+3. Upload every file from this folder to the ROOT of the repository.
+4. On GitHub, open Settings > Pages.
+5. Under Build and deployment, choose Deploy from a branch.
+6. Choose branch: main
+7. Choose folder: /(root)
+8. Save.
+9. Wait a little, then open your GitHub Pages link.
+10. In Chrome on Android, open the site and use the app's Install button.
+
+Important
+- Do NOT upload the zip itself into the repo. Upload the files INSIDE the folder.
+- Keep the icons folder name exactly as it is.
+- Do not rename manifest.webmanifest or sw.js unless you also edit index.html.
+
+If install does not appear
+- Refresh the website once.
+- Wait a few seconds.
+- Use Chrome menu > Install app or Add to Home screen.
+- Make sure you opened the https://github.io link, not a local file.
